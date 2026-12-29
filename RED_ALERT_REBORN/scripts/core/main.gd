@@ -100,6 +100,7 @@ func _ready() -> void:
 	add_child(hud)
 
 	units.unit_destroyed.connect(_on_unit_destroyed)
+	units.unit_crushed.connect(_on_unit_crushed)
 	buildings.building_destroyed.connect(_on_building_destroyed)
 	hud.restart_requested.connect(_start_active_map)
 	hud.spawn_stress_requested.connect(_spawn_benchmark_wave)
@@ -257,11 +258,24 @@ func _spawn_benchmark_wave() -> void:
 		units.spawn_unit(etype, ecell, enemy_f)
 
 
-func _on_unit_destroyed(_uid: int, pos: Vector2, _faction: String, category: String) -> void:
+func _on_unit_destroyed(uid: int, pos: Vector2, faction: String, category: String) -> void:
 	var scale: float = 1.15 if category == "vehicle" else 0.55
 	effects.spawn_explosion(pos, scale)
 	if category == "vehicle":
 		effects.spawn_crater(pos, 0.9)
+	else:
+		var u: Dictionary = units.get_unit(uid)
+		var is_crushed: bool = bool(u.get("crushed", false))
+		var ang: float = float(u.get("facing", 0.0))
+		var dir_idx: int = int(round(fposmod(ang, TAU) / (TAU / 8.0))) % 8
+		var is_aegis: bool = faction == Services.player_faction(self)
+		effects.spawn_death_decal(pos, dir_idx, is_aegis, is_crushed)
+
+
+func _on_unit_crushed(
+	_crusher_id: int, _victim_id: int, pos: Vector2, _victim_faction: String
+) -> void:
+	effects.spawn_crush_puff(pos)
 
 
 func _on_building_destroyed(_bid: int, pos: Vector2, _faction: String) -> void:

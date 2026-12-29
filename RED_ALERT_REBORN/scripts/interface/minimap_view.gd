@@ -104,7 +104,6 @@ func _draw() -> void:
 					col = col.darkened(0.48)
 			draw_rect(Rect2(float(x) * cw, float(y) * ch, cw + 0.5, ch + 0.5), col)
 
-	var player_f: String = Services.player_faction(self)
 	var use_fog: bool = fog != null and fog.enabled
 	if buildings != null:
 		for b in buildings.get_all_buildings():

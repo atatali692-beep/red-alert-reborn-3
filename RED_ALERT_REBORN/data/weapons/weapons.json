@@ -3,41 +3,49 @@
     "ap_precision": {
       "id": "ap_precision",
       "splash_radius": 0.45,
+      "prone_mult": 0.5,
       "verses": {
         "infantry": 0.45,
         "light_armor": 1.0,
         "heavy_armor": 1.15,
-        "building": 0.85
+        "building": 0.85,
+        "defense": 0.9
       }
     },
     "kinetic_rifle": {
       "id": "kinetic_rifle",
       "splash_radius": 0.0,
+      "prone_mult": 0.55,
       "verses": {
         "infantry": 1.15,
         "light_armor": 0.35,
         "heavy_armor": 0.15,
-        "building": 0.2
+        "building": 0.2,
+        "defense": 0.15
       }
     },
     "heavy_he": {
       "id": "heavy_he",
       "splash_radius": 0.85,
+      "prone_mult": 0.7,
       "verses": {
         "infantry": 0.9,
         "light_armor": 1.05,
         "heavy_armor": 0.95,
-        "building": 1.15
+        "building": 1.15,
+        "defense": 1.25
       }
     },
     "auto_cannon": {
       "id": "auto_cannon",
       "splash_radius": 0.0,
+      "prone_mult": 0.55,
       "verses": {
         "infantry": 1.0,
         "light_armor": 0.45,
         "heavy_armor": 0.2,
-        "building": 0.25
+        "building": 0.25,
+        "defense": 0.2
       }
     }
   },

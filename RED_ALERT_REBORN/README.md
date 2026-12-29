@@ -1,4 +1,4 @@
-# Red Alert Reborn — Godot 4.8 Stable (Stage 6)
+# Red Alert Reborn — Godot 4.8 Stable (Stage 7)
 
 Modern HD 2D Isometric RTS inspired by classic real-time strategy gameplay, built with **original IP** (**Aegis Alliance** vs **Iron Pact**), **Godot Engine 4.8 Stable**, **GDScript**, and the **Compatibility Renderer (OpenGL ES 3.0)** targeting Android 9+ (API 28+, ARM64 `arm64-v8a`).
 
@@ -16,6 +16,7 @@ godot --headless --path RED_ALERT_REBORN -s res://tests/run_stage3_tests.gd
 godot --headless --path RED_ALERT_REBORN -s res://tests/run_stage4_tests.gd
 godot --headless --path RED_ALERT_REBORN -s res://tests/run_stage5_tests.gd
 godot --headless --path RED_ALERT_REBORN -s res://tests/run_stage6_tests.gd
+godot --headless --path RED_ALERT_REBORN -s res://tests/run_stage7_tests.gd
 ```
 
 ## Export Android Debug APK

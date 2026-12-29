@@ -8,6 +8,7 @@ extends Node
 
 signal unit_destroyed(unit_id: int, pos: Vector2, faction: String, category: String)
 signal unit_promoted(unit_id: int, new_rank: int)
+signal unit_crushed(crusher_id: int, victim_id: int, pos: Vector2, victim_faction: String)
 
 const XP_VETERAN: int = 120
 const XP_ELITE: int = 300
@@ -75,6 +76,13 @@ func spawn_unit(type_id: String, cell: Vector2i, faction_override: String = "") 
 		"armor": str(def.get("armor", "light_armor")),
 		"weapon_id": str(def.get("weapon_id", "")),
 		"xp_value": int(def.get("xp_value", 50)),
+		"crush_capable": bool(def.get("crush_capable", false)),
+		"crushable": bool(def.get("crushable", false)),
+		"can_prone": bool(def.get("can_prone", false)),
+		"prone_speed_mult": float(def.get("prone_speed_mult", 0.5)),
+		"prone_duration": float(def.get("prone_duration", 4.5)),
+		"prone_timer": 0.0,
+		"crushed": false,
 		"hp": max_hp,
 		"max_hp": max_hp,
 		"cooldown": 0.0,
@@ -360,21 +368,34 @@ func issue_guard_order(uid: int) -> void:
 	u["path_index"] = 0
 
 
-func apply_damage(uid: int, amount: float) -> bool:
+func is_prone(uid: int) -> bool:
+	var u: Dictionary = get_unit(uid)
+	if u.is_empty() or not u["alive"]:
+		return false
+	return float(u.get("prone_timer", 0.0)) > 0.0
+
+
+func apply_damage(
+	uid: int, amount: float, trigger_prone: bool = true, prone_mult: float = 0.55
+) -> bool:
 	var u: Dictionary = get_unit(uid)
 	if u.is_empty() or not u["alive"]:
 		return false
 	var rank: int = int(u["veterancy"])
 	var armor_mult: float = 0.80 if rank >= 2 else (0.90 if rank == 1 else 1.0)
-	u["hp"] = float(u["hp"]) - amount * armor_mult
+	var p_mult: float = prone_mult if float(u.get("prone_timer", 0.0)) > 0.0 else 1.0
+	u["hp"] = float(u["hp"]) - amount * armor_mult * p_mult
 	u["hit_flash"] = 0.14
 	if float(u["hp"]) <= 0.0:
 		u["hp"] = 0.0
 		u["alive"] = false
 		u["selected"] = false
+		u["prone_timer"] = 0.0
 		(u["queued_orders"] as Array).clear()
 		unit_destroyed.emit(uid, u["pos"], str(u["faction"]), str(u["category"]))
 		return true
+	if trigger_prone and bool(u.get("can_prone", false)):
+		u["prone_timer"] = float(u.get("prone_duration", 4.5))
 	return false
 
 
@@ -387,6 +408,7 @@ func step_movement(dt: float, world: WorldManager, spatial_hash: SpatialHash2D) 
 		u["burst_timer"] = maxf(0.0, float(u["burst_timer"]) - dt)
 		u["recoil"] = maxf(0.0, float(u["recoil"]) - dt * 4.5)
 		u["hit_flash"] = maxf(0.0, float(u["hit_flash"]) - dt)
+		u["prone_timer"] = maxf(0.0, float(u.get("prone_timer", 0.0)) - dt)
 
 		# Veteran / Elite passive self-repair (classic RA2 perk)
 		var rank: int = int(u["veterancy"])
@@ -395,6 +417,9 @@ func step_movement(dt: float, world: WorldManager, spatial_hash: SpatialHash2D) 
 			u["hp"] = minf(float(u["max_hp"]), float(u["hp"]) + heal_rate * dt)
 
 		var pos: Vector2 = u["pos"]
+		var eff_speed: float = float(u["speed"])
+		if float(u.get("prone_timer", 0.0)) > 0.0:
+			eff_speed *= float(u.get("prone_speed_mult", 0.5))
 		var desired_vel := Vector2.ZERO
 		var path: PackedVector2Array = u["path"]
 		var path_idx: int = int(u["path_index"])
@@ -412,7 +437,7 @@ func step_movement(dt: float, world: WorldManager, spatial_hash: SpatialHash2D) 
 					u["path"] = PackedVector2Array()
 					_on_path_complete(u, world)
 			else:
-				desired_vel = (to_wp / dist) * float(u["speed"])
+				desired_vel = (to_wp / dist) * eff_speed
 				# Stuck detection & single-shot repath if blocked by crowds or building changes
 				u["stuck_timer"] = float(u["stuck_timer"]) + dt
 				if float(u["stuck_timer"]) >= STUCK_CHECK_INTERVAL:
@@ -424,10 +449,13 @@ func step_movement(dt: float, world: WorldManager, spatial_hash: SpatialHash2D) 
 						u["path"] = repath
 						u["path_index"] = 1 if repath.size() > 1 else 0
 
-		# Soft local separation using spatial hash grid
+		# Soft local separation & tank-crush check reusing a single spatial hash query
 		var sep := Vector2.ZERO
 		var radius_u: float = float(u["radius"])
 		var uid: int = int(u["id"])
+		var can_crush: bool = bool(u.get("crush_capable", false))
+		var u_faction: String = str(u["faction"])
+		var moving_fast: bool = desired_vel.length_squared() > 0.25
 		spatial_hash.query_radius(pos, radius_u * 2.5, _neighbor_scratch)
 		for other_id in _neighbor_scratch:
 			if other_id == uid:
@@ -437,14 +465,28 @@ func step_movement(dt: float, world: WorldManager, spatial_hash: SpatialHash2D) 
 				continue
 			var diff: Vector2 = pos - Vector2(other["pos"])
 			var d: float = diff.length()
-			var min_d: float = radius_u + float(other["radius"]) + 0.08
+			var other_r: float = float(other["radius"])
+			if (
+				can_crush
+				and moving_fast
+				and bool(other.get("crushable", false))
+				and str(other["faction"]) != u_faction
+				and d < radius_u + other_r * 0.72
+			):
+				other["crushed"] = true
+				var vic_pos: Vector2 = other["pos"]
+				var vic_fac: String = str(other["faction"])
+				if apply_damage(other_id, 9999.0, false):
+					award_xp(uid, int(other.get("xp_value", 30)))
+					unit_crushed.emit(uid, other_id, vic_pos, vic_fac)
+				continue
+			var min_d: float = radius_u + other_r + 0.08
 			if d > 0.001 and d < min_d:
 				sep += (diff / d) * ((min_d - d) / min_d) * 1.9
 
 		var final_vel: Vector2 = desired_vel + sep
-		var max_spd: float = float(u["speed"])
-		if final_vel.length() > max_spd and max_spd > 0.0:
-			final_vel = final_vel.normalized() * max_spd
+		if final_vel.length() > eff_speed and eff_speed > 0.0:
+			final_vel = final_vel.normalized() * eff_speed
 
 		if final_vel.length_squared() > 0.0004:
 			var next_pos: Vector2 = pos + final_vel * dt

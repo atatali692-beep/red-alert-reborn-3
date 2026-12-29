@@ -142,6 +142,7 @@ func _draw() -> void:
 	var cull_rect: Rect2 = _get_world_cull_rect()
 	_draw_terrain(cull_rect)
 	_draw_craters(cull_rect)
+	_draw_death_decals(cull_rect)
 	_draw_order_rings()
 	_draw_tactical_orders()
 	_draw_building_rally_lines()
@@ -370,6 +371,29 @@ func _draw_craters(cull_rect: Rect2) -> void:
 		draw_texture_rect_region(
 			_tex_terrain, Rect2(p.x - cw * 0.5, p.y - ch * 0.5, cw, ch), r_crater
 		)
+
+
+func _draw_death_decals(cull_rect: Rect2) -> void:
+	if effects == null:
+		return
+	for d in effects.get_death_decals():
+		var p: Vector2 = world.grid_to_iso(d["pos"])
+		if not cull_rect.has_point(p):
+			continue
+		var t: float = clampf(float(d["age"]) / maxf(1.0, float(d["lifetime"])), 0.0, 1.0)
+		var alpha: float = (1.0 - t * t) * 0.78
+		var dir_idx: int = int(d["dir_idx"])
+		var row_i: int = 0 if bool(d["is_aegis"]) else 2
+		var src_i := Rect2(float(dir_idx * 128), float(row_i * 128), 128.0, 128.0)
+		var is_crushed: bool = bool(d["crushed"])
+		var sz_w: float = 52.0 if is_crushed else 48.0
+		var sz_h: float = 22.0 if is_crushed else 42.0
+		var tint := Color(0.55, 0.34, 0.32, alpha) if is_crushed else Color(0.72, 0.70, 0.68, alpha)
+		draw_set_transform(p, 1.48, Vector2(1.0, 0.55 if is_crushed else 0.72))
+		draw_texture_rect_region(
+			_tex_infantry, Rect2(-sz_w * 0.5, -sz_h * 0.5, sz_w, sz_h), src_i, tint
+		)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _draw_order_rings() -> void:
@@ -615,16 +639,25 @@ func _draw_unit(u: Dictionary) -> void:
 		var dir_i: int = _angle_to_dir8(float(u["turret_angle"]))
 		var is_aegis: bool = style == "infantry_aegis"
 		var is_firing: bool = float(u["recoil"]) > 0.35
+		var is_prone: bool = float(u.get("prone_timer", 0.0)) > 0.0
 		var row_i: int = (0 if is_aegis else 2) + (1 if is_firing else 0)
-		var walk_bob: float = absf(sin(float(u["walk_phase"]))) * 3.0
+		var walk_bob: float = absf(sin(float(u["walk_phase"]))) * (1.2 if is_prone else 3.0)
 		var src_i := Rect2(float(dir_i * 128), float(row_i * 128), 128.0, 128.0)
 		var sz_i: float = 56.0
-		var dst_i := Rect2(p.x - sz_i * 0.5, p.y - sz_i * 0.90 - walk_bob, sz_i, sz_i)
-		draw_texture_rect_region(_tex_infantry, dst_i, src_i, tint)
+		if is_prone:
+			var dst_p := Rect2(p.x - sz_i * 0.52, p.y - sz_i * 0.52 - walk_bob, sz_i * 1.04, sz_i * 0.62)
+			draw_set_transform(p + Vector2(0.0, 2.0), 0.0, Vector2(1.0, 0.45))
+			draw_circle(Vector2.ZERO, 14.0, Color(0.08, 0.08, 0.06, 0.42))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			draw_texture_rect_region(_tex_infantry, dst_p, src_i, tint)
+		else:
+			var dst_i := Rect2(p.x - sz_i * 0.5, p.y - sz_i * 0.90 - walk_bob, sz_i, sz_i)
+			draw_texture_rect_region(_tex_infantry, dst_i, src_i, tint)
 		var inf_rank: int = int(u.get("veterancy", 0))
-		_draw_health_bar(p + Vector2(0.0, -54.0), 22.0, float(u["hp"]) / float(u["max_hp"]), selected)
+		var bar_y: float = -36.0 if is_prone else -54.0
+		_draw_health_bar(p + Vector2(0.0, bar_y), 22.0, float(u["hp"]) / float(u["max_hp"]), selected)
 		if inf_rank > 0:
-			_draw_veterancy_badge(p + Vector2(16.0, -52.0), inf_rank)
+			_draw_veterancy_badge(p + Vector2(16.0, bar_y + 2.0), inf_rank)
 
 
 func _angle_to_dir8(world_angle: float) -> int:
@@ -808,6 +841,21 @@ func _draw_effects() -> void:
 			var dst_s := Rect2(p.x - ssz * 0.5, p.y - ssz * 0.65 - rise, ssz, ssz)
 			var st := Color(1.0, 1.0, 1.0, (1.0 - t) * 0.78)
 			draw_texture_rect_region(_tex_explosion, dst_s, src_s, st)
+		elif kind == "fire":
+			var fidx: int = clampi(2 + int(floor(t * 6.0)), 2, 8)
+			var f_col: int = fidx % 4
+			var f_row: int = int(floor(float(fidx) / 4.0))
+			var fsz: float = 86.0 * s
+			var frise: float = t * 22.0 * s
+			var src_f := Rect2(float(f_col * 128), float(f_row * 128), 128.0, 128.0)
+			var dst_f := Rect2(p.x - fsz * 0.5, p.y - fsz * 0.68 - frise, fsz, fsz)
+			var ft := Color(1.0, 0.92, 0.78, (1.0 - t * 0.85) * 0.88)
+			draw_texture_rect_region(_tex_explosion, dst_f, src_f, ft)
+		elif kind == "crush_puff":
+			col.a = (1.0 - t) * 0.75
+			draw_set_transform(p + Vector2(0.0, 12.0), 0.0, Vector2(1.0, 0.45))
+			draw_circle(Vector2.ZERO, lerpf(8.0, 26.0, t) * s, col)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _draw_fog_overlay(cull_rect: Rect2) -> void:

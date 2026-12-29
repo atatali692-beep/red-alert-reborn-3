@@ -96,6 +96,7 @@ func run_single_tick(dt: float) -> void:
 		production.step(dt, world, units, buildings, resources)
 	if fog != null:
 		fog.step(dt, units, buildings, Services.player_faction(self))
+	effects.step_damage_vfx(dt, units, buildings)
 	effects.step(dt)
 	_check_victory_conditions()
 

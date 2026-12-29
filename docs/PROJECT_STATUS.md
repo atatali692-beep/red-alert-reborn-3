@@ -3,7 +3,7 @@
 **Last Updated:** 2026-12-29  
 **Pinned Engine:** Godot Engine **4.8 Stable** (`gl_compatibility` / OpenGL ES 3.0)  
 **Target Platform:** Android 9+ (API 28+), ARM64 (`arm64-v8a`), 3 GB RAM min / 4 GB preferred  
-**Current Gate:** Stage 6 (4-Tab Production Sidebar, Vertical Power Meter, Radar Dome Minimap Gating, Arc Lance Spire & Iron Bunker Cannon) **IMPLEMENTED & LOCALLY STATIC-VERIFIED** in `RED_ALERT_REBORN/` — **STOPPED awaiting explicit Project Owner approval before Stage 7.** Godot 4.8 import, headless test execution (`run_stage1..6_tests.gd`), live in-engine screenshots, and Android APK export/device profiling remain **NOT YET VERIFIED** in this container.
+**Current Gate:** Stage 7 (Prone Infantry, Tank-Crushes-Infantry, Fallen Decals, Cliff LOS, 5-Class Armor Matrix, Damaged Building Fire/Smoke & Heavy HE Craters) **IMPLEMENTED & LOCALLY STATIC-VERIFIED** in `RED_ALERT_REBORN/` (`0.7.0-stage7`) — **STOPPED before Stage 8 awaiting explicit Project Owner approval.** Prior Stage 1–6 baseline **PASSED 27/27 CI steps** on GitHub Actions (`52558022818`, `a020098d22`, `28.92 MB` ARM64 debug APK); Stage 7 `gdlint`, Godot 4.8 import, `run_stage7_tests.gd`, and post-Stage-7 APK remain **NOT YET VERIFIED** in this container.
 
 Allowed Status Values: `NOT STARTED` | `RESEARCHING` | `IN DEVELOPMENT` | `IMPLEMENTED` | `TESTING` | `VERIFIED` | `BLOCKED`
 
@@ -13,7 +13,7 @@ Allowed Status Values: `NOT STARTED` | `RESEARCHING` | `IN DEVELOPMENT` | `IMPLE
 | Phase 1–3 | RA2 Format, Systems & Open-Source Research | IMPLEMENTED | `docs/RESEARCH_REPORT.md`; approved by Project Owner |
 | Section 14 | RA2 Visual & Gameplay Reference Study | IMPLEMENTED | `docs/RA2_REFERENCE_STUDY.md` (20 systems, 2:1 dimetric art bible, legal boundaries) |
 | Phase 4–6 | Architecture, Android UX & Performance Plan | IMPLEMENTED | `gl_compatibility` / GLES3, `use_gradle_build=false`, 20/30/60 Hz benchmark rules |
-| Phase 7 | Godot 4.8 Project Structure (`RED_ALERT_REBORN/`) | IMPLEMENTED | 28 `.gd` files, 1 scene, 10 JSON files, `project.godot` & `export_presets.cfg` (`0.6.0-stage6`) |
+| Phase 7 | Godot 4.8 Project Structure (`RED_ALERT_REBORN/`) | IMPLEMENTED | 29 `.gd` files, 1 scene, 10 JSON files, `project.godot` & `export_presets.cfg` (`0.7.0-stage7`) |
 | Stage 1 · Art Pipeline | Offline Baker, Validator & Manifest | TESTED (PASS) | `bake_isometric_assets.py`, `validate_assets.py` (exit `0`), `assets_manifest.json` |
 | Stage 1 · Atlases | 9 Baked 2D RGBA Sprite Atlases (`atlases_meta.json` v1.4.0) | IMPLEMENTED | 4.29 MB disk / 16.25 MB raw VRAM / ~2.03 MB est. ETC2/ASTC (incl. Stage 6 atlas) |
 | Stage 1 · Input/Combat | Touch/Camera, Pathing, Combat, Sim Bench | IMPLEMENTED | Verified locally via static audit; **unverified on device** |
@@ -41,8 +41,12 @@ Allowed Status Values: `NOT STARTED` | `RESEARCHING` | `IN DEVELOPMENT` | `IMPLE
 | Stage 6 · Radar Gating | `has_active_radar()` & Offline Static Minimap | IMPLEMENTED | Starts `NO RADAR` (or `LOW PWR` unpowered); tap-to-jump kept active for mobile safety |
 | Stage 6 · New Defenses | `aegis_arc_spire` & `iron_bunker_turret` | IMPLEMENTED | Crackling cyan `arc_lance` beam; Iron Bunker Cannon placed on all 3 skirmish maps |
 | Stage 6 · Report/Preview | Stage 6 Report + Offline Preview | IMPLEMENTED | `docs/STAGE6_REPORT.md`, `docs/preview_stage6.png` |
-| Stage 1–6 · Tests | `run_stage1..6_tests.gd` (`run_stage2_tests.gd` schema fixed to `1.4.0`) | BLOCKED | Static-audited locally (0 errors); CI now runs `validate_assets.py` + Stage 1–6 separately; awaiting GitHub Actions |
-| Stage 1–6 · APK | Android Debug APK (`arm64-v8a`, API 28+ min / SDK 36) | BLOCKED | Owner reported Stage 0 baseline APK passed (run `52532609505`); Stage 1–6 APK unbuilt |
-| Stage 7–14 | Lobby, Audio, Naval, Superweapons, Campaign, RTL | NOT STARTED | Locked until explicit Project Owner approval |
+| Stage 1–6 · Tests & APK | `run_stage1..6_tests.gd` & ARM64 Debug APK (`SDK 36`) | VERIFIED | Passed 27/27 on GitHub Actions Run `52558022818` (`a020098d22`, `28.92 MB` APK) |
+| Stage 7 · Combat & Armor | 5-Class Armor/Warhead Matrix (`defense`) & `prone_mult` | IMPLEMENTED | `weapons.json`, `buildings.json`; turrets switched to `"armor": "defense"` |
+| Stage 7 · Infantry/Crush | Prone Stance, Tank-Crushes-Infantry & Death Decals | IMPLEMENTED | `unit_manager.gd`, `effect_manager.gd`, `main.gd`, `isometric_renderer.gd` (reuses atlases) |
+| Stage 7 · LOS & VFX | Bresenham Cliff LOS, Building Fire/Smoke & HE Craters | IMPLEMENTED | `world_manager.gd`, `combat_manager.gd`, `projectile_manager.gd`, `POOL_PRIORITY_CAP = 168` |
+| Stage 7 · Preview & Report | Offline Composite Preview & Report | IMPLEMENTED | `docs/STAGE7_REPORT.md`, `docs/preview_stage7.png` (**+0.00 MB extra texture VRAM**) |
+| Stage 7 · Tests & APK | `run_stage7_tests.gd` & Post-Stage-7 ARM64 APK | BLOCKED | Static-audited locally (0 errors, 29 `.gd` / 10 JSON); awaiting GitHub Actions CI run |
+| Stage 8–14 | Lobby, Audio, Naval, Superweapons, Campaign, RTL | NOT STARTED | Locked until explicit Project Owner approval |
 
 

@@ -262,6 +262,34 @@ func can_step_elevation(from_cell: Vector2i, to_cell: Vector2i) -> bool:
 	return t1 == TerrainType.RAMP or t2 == TerrainType.RAMP
 
 
+func has_line_of_sight(from_world: Vector2, to_world: Vector2) -> bool:
+	var x0: int = clampi(int(round(from_world.x)), 0, width - 1)
+	var y0: int = clampi(int(round(from_world.y)), 0, height - 1)
+	var x1: int = clampi(int(round(to_world.x)), 0, width - 1)
+	var y1: int = clampi(int(round(to_world.y)), 0, height - 1)
+	var max_end_z: int = maxi(get_elevation(x0, y0), get_elevation(x1, y1))
+	var dx: int = absi(x1 - x0)
+	var dy: int = absi(y1 - y0)
+	var sx: int = 1 if x0 < x1 else -1
+	var sy: int = 1 if y0 < y1 else -1
+	var err: int = dx - dy
+	var cx: int = x0
+	var cy: int = y0
+	while cx != x1 or cy != y1:
+		var e2: int = err * 2
+		if e2 > -dy:
+			err -= dy
+			cx += sx
+		if e2 < dx:
+			err += dx
+			cy += sy
+		if cx == x1 and cy == y1:
+			break
+		if get_terrain(cx, cy) == TerrainType.CLIFF and get_elevation(cx, cy) > max_end_z:
+			return false
+	return true
+
+
 func is_walkable_cell(cx: int, cy: int) -> bool:
 	if not in_bounds(cx, cy):
 		return false

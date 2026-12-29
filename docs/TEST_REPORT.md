@@ -105,3 +105,15 @@
 - **Still awaiting GitHub Actions:** `gdlint`, Godot `4.8-stable` import, `run_stage1..6_tests.gd` execution, and Android ARM64 debug APK export.
 - **Tracked separately (untouched):** Web dossier UI files `src/App.tsx` and `src/data/researchData.ts` still display Stage 1 status.
 
+## 9. Stage 1–6 CI Verification & Stage 7 Local Static Audit (`2026-12-29`)
+
+- **Verified GitHub Actions CI Run `52558022818` (`a020098d22`):** **PASS 27/27 steps** — `gdlint`, `validate_assets.py`, SDK 36, Godot `4.8-stable` headless import, `run_stage1_tests.gd` – `run_stage6_tests.gd`, and ARM64 debug APK export artifact **`red-alert-reborn-debug-apk` (`28.92 MB`)**.
+- **Stage 7 Local Checks Executed Inside Container:**
+  - `python3 RED_ALERT_REBORN/tools/validate_assets.py` — **PASS** (`10` assets, `4.29 MB` disk, `16.25 MB` raw RGBA VRAM, `~2.03 MB` est. ETC2/ASTC; **`+0.00 MB` VRAM delta**).
+  - `python3 RED_ALERT_REBORN/tools/render_stage7_preview.py` — **PASS** (`docs/preview_stage7.png` offline composite generated & inspected).
+  - Full Python JSON/GDScript static + `gdlint 4.x` mirror audit (`10` JSON + `29` `.gd` files) — **PASS** (`0` errors: line length `<= 100`, tabs-only, `max-returns <= 6`, `max-public-methods <= 20`, balanced `()[]{}`, zero bare `DataRegistry`/`GameManager`, valid `res://` paths, full 5-class armor/warhead/`prone_mult`/weapon cross-references).
+  - Python logic sanity checks for Stage 7 math (HE vs rifle vs `defense`, prone damage multiplier, crush overlap radius, integer Bresenham cliff LOS) — **PASS**.
+- **CI Workflow Updated:** `.github/workflows/godot-android-ci.yml` now executes `res://tests/run_stage7_tests.gd` after Stage 6 while preserving Stages 1–6 and ARM64 debug APK export.
+- **NOT Yet Verified (Requires GitHub Actions / Hardware):** official `gdlint` on Stage 7 edits, Godot `4.8-stable` import & `run_stage7_tests.gd` execution (plus Stage 1–6 re-run on Stage 7 code), post-Stage-7 ARM64 debug APK export, live in-engine screenshots, and real-device profiling.
+
+

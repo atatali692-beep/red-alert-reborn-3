@@ -20,6 +20,9 @@
       "radius": 0.44,
       "has_turret": true,
       "xp_value": 100,
+      "crush_capable": true,
+      "crushable": false,
+      "can_prone": false,
       "visual_style": "tank_aegis"
     },
     "aegis_striker": {
@@ -42,6 +45,11 @@
       "radius": 0.24,
       "has_turret": false,
       "xp_value": 35,
+      "crush_capable": false,
+      "crushable": true,
+      "can_prone": true,
+      "prone_speed_mult": 0.5,
+      "prone_duration": 4.5,
       "visual_style": "infantry_aegis"
     },
     "iron_brawler": {
@@ -64,6 +72,9 @@
       "radius": 0.48,
       "has_turret": true,
       "xp_value": 120,
+      "crush_capable": true,
+      "crushable": false,
+      "can_prone": false,
       "visual_style": "tank_pact"
     },
     "iron_conscript": {
@@ -86,6 +97,11 @@
       "radius": 0.24,
       "has_turret": false,
       "xp_value": 30,
+      "crush_capable": false,
+      "crushable": true,
+      "can_prone": true,
+      "prone_speed_mult": 0.5,
+      "prone_duration": 4.5,
       "visual_style": "infantry_pact"
     },
     "aegis_harvester": {
@@ -109,6 +125,9 @@
       "radius": 0.54,
       "has_turret": false,
       "xp_value": 140,
+      "crush_capable": true,
+      "crushable": false,
+      "can_prone": false,
       "visual_style": "harvester_aegis"
     }
   }

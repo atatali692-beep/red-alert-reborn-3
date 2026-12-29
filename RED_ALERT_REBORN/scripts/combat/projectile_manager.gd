@@ -118,11 +118,15 @@ func _detonate(
 	else:
 		var escale: float = 0.65 if ptype == "arc_lance" else (0.55 if ptype == "rail_bolt" else 0.9)
 		effects.spawn_explosion(impact_pos, escale, p["color"])
+	if splash >= 0.80:
+		effects.spawn_crater(impact_pos, 0.72)
+
+	var prone_mult: float = float(warhead.get("prone_mult", 0.55))
 
 	if splash > 0.05:
 		_apply_splash_units(
-			impact_pos, splash, weapon_id, attacker_faction, owner_id, dmg_mult, reg, units,
-			spatial_hash
+			impact_pos, splash, weapon_id, attacker_faction, owner_id, dmg_mult, prone_mult,
+			reg, units, spatial_hash
 		)
 		for b in buildings.get_all_buildings():
 			if not b["alive"] or str(b["faction"]) == attacker_faction:
@@ -146,7 +150,7 @@ func _detonate(
 				var dmg_u: float = float(
 					reg.call("compute_damage", weapon_id, tu_armor, 0.0)
 				) * dmg_mult
-				if units.apply_damage(t_id, dmg_u) and owner_id > 0:
+				if units.apply_damage(t_id, dmg_u, true, prone_mult) and owner_id > 0:
 					units.award_xp(owner_id, int(tu.get("xp_value", 50)))
 		elif t_kind == "building":
 			var tb: Dictionary = buildings.get_building(t_id)
@@ -166,6 +170,7 @@ func _apply_splash_units(
 	attacker_faction: String,
 	owner_id: int,
 	dmg_mult: float,
+	prone_mult: float,
 	reg: Node,
 	units: UnitManager,
 	spatial_hash: SpatialHash2D
@@ -176,12 +181,16 @@ func _apply_splash_units(
 			var u: Dictionary = units.get_unit(cid)
 			if u.is_empty() or not u["alive"] or str(u["faction"]) == attacker_faction:
 				continue
-			_damage_splash_target(u, impact_pos, splash, weapon_id, owner_id, dmg_mult, reg, units)
+			_damage_splash_target(
+				u, impact_pos, splash, weapon_id, owner_id, dmg_mult, prone_mult, reg, units
+			)
 		return
 	for u in units.get_all_units():
 		if not u["alive"] or str(u["faction"]) == attacker_faction:
 			continue
-		_damage_splash_target(u, impact_pos, splash, weapon_id, owner_id, dmg_mult, reg, units)
+		_damage_splash_target(
+			u, impact_pos, splash, weapon_id, owner_id, dmg_mult, prone_mult, reg, units
+		)
 
 
 func _damage_splash_target(
@@ -191,6 +200,7 @@ func _damage_splash_target(
 	weapon_id: String,
 	owner_id: int,
 	dmg_mult: float,
+	prone_mult: float,
 	reg: Node,
 	units: UnitManager
 ) -> void:
@@ -200,5 +210,5 @@ func _damage_splash_target(
 	var ratio_u: float = d / maxf(0.2, splash)
 	var u_armor: String = str(u["armor"])
 	var dmg: float = float(reg.call("compute_damage", weapon_id, u_armor, ratio_u)) * dmg_mult
-	if units.apply_damage(int(u["id"]), dmg) and owner_id > 0:
+	if units.apply_damage(int(u["id"]), dmg, true, prone_mult) and owner_id > 0:
 		units.award_xp(owner_id, int(u.get("xp_value", 50)))

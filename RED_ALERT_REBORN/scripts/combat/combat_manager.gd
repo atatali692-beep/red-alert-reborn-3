@@ -36,7 +36,7 @@ func step(
 		return 0
 
 	total_checks += _step_defense_buildings(
-		dt, tick_index, units, buildings, projectiles, effects, spatial_hash, reg
+		dt, tick_index, units, buildings, projectiles, effects, spatial_hash, reg, w_ref
 	)
 
 	for u in all_units:
@@ -142,8 +142,9 @@ func step(
 		if not bool(u["has_turret"]):
 			u["facing"] = u["turret_angle"]
 
-		# Explicit attack order moves unit closer if outside weapon range (unless holding)
-		if dist > range_w:
+		var has_los: bool = w_ref == null or w_ref.has_line_of_sight(pos, target_pos)
+		# Explicit attack order moves unit closer if outside weapon range or blocked by cliff
+		if dist > range_w or not has_los:
 			u["burst_remaining"] = 0
 			if state == "attack" and stance != "hold" and (u["path"] as PackedVector2Array).is_empty():
 				var approach_dir: Vector2 = (pos - target_pos).normalized()
@@ -206,7 +207,8 @@ func _step_defense_buildings(
 	projectiles: ProjectileManager,
 	effects: EffectManager,
 	spatial_hash: SpatialHash2D,
-	reg: Node
+	reg: Node,
+	w_ref: WorldManager = null
 ) -> int:
 	var checks: int = 0
 	var pwr_cache: Dictionary = {}
@@ -244,6 +246,8 @@ func _step_defense_buildings(
 		for cid in _scan_candidates:
 			var cand: Dictionary = units.get_unit(cid)
 			if cand.is_empty() or not cand["alive"] or str(cand["faction"]) == faction:
+				continue
+			if w_ref != null and not w_ref.has_line_of_sight(pos, cand["pos"]):
 				continue
 			var d2: float = pos.distance_squared_to(cand["pos"])
 			if d2 < best_d2:
