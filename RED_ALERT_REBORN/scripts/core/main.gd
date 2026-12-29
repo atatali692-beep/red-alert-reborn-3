@@ -219,7 +219,8 @@ func _start_active_map() -> void:
 	hud.set_economy(resources, production)
 	camera.set_bounds_from_world(world.get_world_iso_bounds())
 	fog.setup(world.width, world.height)
-	ai.setup(world, units, buildings, resources, production)
+	var ai_diff: String = str(gm.get("ai_difficulty"))
+	ai.setup(world, units, buildings, resources, production, ai_diff)
 
 	for pb in map_data.get("player_buildings", []):
 		var pc: Array = pb["cell"]

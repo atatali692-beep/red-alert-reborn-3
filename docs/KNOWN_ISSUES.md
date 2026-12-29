@@ -9,7 +9,7 @@
 | KI-005 | Legal / Scope | Official Red Alert 2 source code remains closed-source (omitted from EA's 2025 GPLv3 releases) | Info | Clean-room Godot 4 architecture built from public documentation and original code |
 | KI-006 | Performance | 60 FPS target with 120–200 units is currently unverified | High | Profile early in Stage 1 & Stage 2 on mid-range and budget Android hardware using Godot Profiler |
 | KI-007 | Mobile UX | Multi-unit box selection conflicts with single-finger camera drag | Medium | Standardize two-finger pan / pinch zoom + explicit one-hand mode toggle (`Select | Pan`) |
-| KI-008 | CI Compliance | Debug keystore & signing secrets are not yet configured | Medium | Add release keystore as GitHub Repository Secrets before Stage 8 production builds |
+| KI-008 | CI Compliance | Release signing workflow prepared; owner keystore & secrets not yet added | Medium | Follow `docs/RELEASE_SIGNING.md` and add the 4 GitHub Secrets before running `android-release-sign.yml` |
 | KI-009 | Documentation | Resolved in repo (`2026-12-29`): `RED_ALERT_REBORN/README.md` updated to Android SDK `36` / `build-tools/36.1.0` matching `export_presets.cfg` and CI | Resolved | Verify during next GitHub Actions run |
 | KI-010 | Verification | Live in-engine Godot screenshots & Android hardware profiling cannot execute inside this container | High | Validate via Godot 4.8 desktop / GitHub Actions CI before approving Stage 2 |
 | KI-011 | Art Fidelity | Vehicles currently use 8 baked painted compass directions (unified hull+turret) rather than 32-facing split hull/turret layers; infantry use 2 states (idle/fire) | Medium | Evaluate expanding to 16/32 split hull+turret + dedicated walk-cycle frames during Stage 2–7 after VRAM/APK profiling |

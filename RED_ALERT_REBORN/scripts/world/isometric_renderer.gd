@@ -7,6 +7,7 @@ extends Node2D
 
 const ATLAS_DIR: String = "res://assets/sprites/"
 const META_PATH: String = "res://assets/sprites/atlases_meta.json"
+const FOG_SHADER_PATH: String = "res://shaders/fog_of_war.gdshader"
 
 var world: WorldManager
 var units: UnitManager
@@ -18,6 +19,7 @@ var resources: ResourceManager
 var fog: FogManager
 
 var show_grid_overlay: bool = false
+var fog_shader_enabled: bool = true
 
 var _time: float = 0.0
 var _draw_items: Array[Dictionary] = []
@@ -36,10 +38,15 @@ var _last_visible_tiles: int = 0
 var _last_visible_chunks: int = 0
 var _last_total_chunks: int = 0
 var _last_drawn_entities: int = 0
+var _fog_mat: ShaderMaterial = null
+var _fog_node: Polygon2D = null
+var _fog_last_draw_calls: int = 0
+var _fog_bounds_key: Vector2i = Vector2i.ZERO
 
 
 func _ready() -> void:
 	_load_sprite_atlases()
+	_init_fog_shader_overlay()
 
 
 func setup(
@@ -84,6 +91,10 @@ func toggle_grid_overlay() -> bool:
 	return show_grid_overlay
 
 
+func is_fog_shader_active() -> bool:
+	return fog_shader_enabled and _fog_mat != null and _fog_node != null
+
+
 func get_render_stats() -> Dictionary:
 	return {
 		"assets_ready": _assets_ready,
@@ -92,6 +103,8 @@ func get_render_stats() -> Dictionary:
 		"total_chunks": _last_total_chunks,
 		"drawn_entities": _last_drawn_entities,
 		"grid_overlay": show_grid_overlay,
+		"fog_shader_active": is_fog_shader_active(),
+		"fog_draw_calls": _fog_last_draw_calls,
 	}
 
 
@@ -858,13 +871,64 @@ func _draw_effects() -> void:
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
+func _init_fog_shader_overlay() -> void:
+	if _fog_node != null or not ResourceLoader.exists(FOG_SHADER_PATH):
+		return
+	var shader: Shader = load(FOG_SHADER_PATH) as Shader
+	if shader == null:
+		return
+	_fog_mat = ShaderMaterial.new()
+	_fog_mat.shader = shader
+	_fog_mat.set_shader_parameter(
+		"tile_size", Vector2(WorldManager.TILE_WIDTH, WorldManager.TILE_HEIGHT)
+	)
+	_fog_mat.set_shader_parameter("origin_offset", Vector2.ZERO)
+	_fog_node = Polygon2D.new()
+	_fog_node.name = "FogOfWarShaderQuad"
+	_fog_node.material = _fog_mat
+	_fog_node.z_index = 1
+	_fog_node.visible = false
+	add_child(_fog_node)
+
+
 func _draw_fog_overlay(cull_rect: Rect2) -> void:
 	if fog == null or not fog.enabled or world == null:
+		_fog_last_draw_calls = 0
+		if _fog_node != null:
+			_fog_node.visible = false
 		return
+
+	# Preferred Stage 9 path: 1 GPU shader draw call sampling R8 FogManager texture
+	if is_fog_shader_active():
+		var ftex: ImageTexture = fog.get_fog_texture()
+		if ftex != null:
+			var map_key := Vector2i(world.width, world.height)
+			if map_key != _fog_bounds_key:
+				var wb: Rect2 = world.get_world_iso_bounds().grow(140.0)
+				_fog_node.polygon = PackedVector2Array([
+					wb.position,
+					Vector2(wb.end.x, wb.position.y),
+					wb.end,
+					Vector2(wb.position.x, wb.end.y),
+				])
+				_fog_mat.set_shader_parameter(
+					"map_size", Vector2(float(world.width), float(world.height))
+				)
+				_fog_bounds_key = map_key
+			_fog_mat.set_shader_parameter("fog_tex", ftex)
+			_fog_mat.set_shader_parameter("fog_enabled", 1.0)
+			_fog_node.visible = true
+			_fog_last_draw_calls = 1
+			return
+
+	# Fallback path (e.g. headless or shader disabled): per-tile polygons
+	if _fog_node != null:
+		_fog_node.visible = false
 	var hw: float = WorldManager.TILE_WIDTH * 0.5 + 1.0
 	var hh: float = WorldManager.TILE_HEIGHT * 0.5 + 1.0
 	var col_unexp := Color(0.02, 0.03, 0.05, 0.90)
-	var col_exp := Color(0.03, 0.05, 0.08, 0.42)
+	var col_exp := Color(0.03, 0.05, 0.08, 0.44)
+	var poly_count: int = 0
 	for y in range(world.height):
 		for x in range(world.width):
 			var st: int = fog.get_state(x, y)
@@ -881,3 +945,5 @@ func _draw_fog_overlay(cull_rect: Rect2) -> void:
 				Vector2(c.x - hw, c.y),
 			])
 			draw_colored_polygon(pts, col_unexp if st == FogManager.UNEXPLORED else col_exp)
+			poly_count += 1
+	_fog_last_draw_calls = poly_count

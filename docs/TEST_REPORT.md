@@ -116,4 +116,22 @@
 - **CI Workflow Updated:** `.github/workflows/godot-android-ci.yml` now executes `res://tests/run_stage7_tests.gd` after Stage 6 while preserving Stages 1–6 and ARM64 debug APK export.
 - **NOT Yet Verified (Requires GitHub Actions / Hardware):** official `gdlint` on Stage 7 edits, Godot `4.8-stable` import & `run_stage7_tests.gd` execution (plus Stage 1–6 re-run on Stage 7 code), post-Stage-7 ARM64 debug APK export, live in-engine screenshots, and real-device profiling.
 
+## 10. Stage 7 CI Verification & Stage 8 Local Static Audit (`2026-12-29`)
+
+- **Verified GitHub Actions CI Run `52561785709` (`e7dcb48a34` — Stage 7 + Black-Screen & Landscape Fixes):** **PASS** across all steps — `gdlint`, `validate_assets.py`, Godot `4.8-stable` import, `run_stage1_tests.gd` – `run_stage7_tests.gd`, `main.tscn` headless boot smoke check, and ARM64 debug APK artifact **`red-alert-reborn-debug-apk` (`28.94 MB`)**.
+- **Stage 8 Local Checks Executed Inside Container:**
+  - `python3 RED_ALERT_REBORN/tools/validate_assets.py` — **PASS** (`+0.00 MB` VRAM delta).
+  - `python3 RED_ALERT_REBORN/tools/render_stage8_preview.py` — **PASS** (`docs/preview_stage8.png` generated & visually inspected).
+  - Static JSON/GDScript/YAML audit (`10` JSON + `30` `.gd` files + `.github/workflows/*.yml`) — **PASS** (`0` errors in Stage 8 files; `0` hardcoded secrets; `0` bare autoloads; all lines `<= 100` chars).
+  - Python math simulation of Stage 5 & Stage 8 AI behaviors (walkable spawns, depot/bunker rebuild placement, Wave 2 flank separation `5.7` cells, Stage 5 wave compatibility) — **PASS**.
+- **CI Workflow Updated:** `.github/workflows/godot-android-ci.yml` now executes `res://tests/run_stage8_tests.gd` after Stage 7; `.github/workflows/android-release-sign.yml` added as manual `workflow_dispatch` signing prep using GitHub Secrets only.
+- **NOT Yet Verified (Requires GitHub Actions / Secrets / Hardware):** official `gdlint` on Stage 8 edits, Godot `4.8-stable` `run_stage8_tests.gd` execution, post-Stage-8 debug APK export, and manual signed release APK (awaits owner GitHub Secrets).
+
+## 11. Stage 9 Local Static Audit & Visual Composite (`2026-12-29`)
+
+- `python3 RED_ALERT_REBORN/tools/validate_assets.py` — **PASS** (`+0.00 MB` sprite atlas VRAM delta).
+- `python3 RED_ALERT_REBORN/tools/render_stage9_preview.py` — **PASS** (`docs/preview_stage9.png` generated & visually inspected; bilinear `R8` fog feathering + `NO RADAR` / `LOW PWR` / `ONLINE` minimap states).
+- Static JSON/GDScript/shader/YAML audit (`10` JSON + `31` `.gd` + `1` `.gdshader` + `2` YAML) — **PASS** (`0` errors in Stage 9 files, exact inverse dimetric round-trip verified).
+- **CI Workflow Updated:** `.github/workflows/godot-android-ci.yml` now executes `res://tests/run_stage9_tests.gd` after Stage 8.
+- **NOT Yet Verified (Requires GitHub Actions / Hardware):** official `gdlint`, Godot `4.8-stable` `run_stage8_tests.gd` & `run_stage9_tests.gd`, live GLES3 `fog_of_war.gdshader` frame output, and post-Stage-9 debug APK.
 

@@ -1,6 +1,6 @@
-# Red Alert Reborn — Godot 4.8 Stable (Stage 7)
+# Red Alert Reborn — Godot 4.8 Stable (Stage 9)
 
-Modern HD 2D Isometric RTS inspired by classic real-time strategy gameplay, built with **original IP** (**Aegis Alliance** vs **Iron Pact**), **Godot Engine 4.8 Stable**, **GDScript**, and the **Compatibility Renderer (OpenGL ES 3.0)** targeting Android 9+ (API 28+, ARM64 `arm64-v8a`).
+Modern HD 2D Isometric RTS inspired by classic real-time strategy gameplay, built with **original IP** (**Aegis Alliance** vs **Iron Pact**), **Godot Engine 4.8 Stable**, **GDScript**, and the **Compatibility Renderer (OpenGL ES 3.0)** targeting Android 9+ (API 28+, ARM64 `arm64-v8a`, landscape-locked).
 
 ## Run Locally (Godot 4.8 Stable)
 1. Open Godot Engine **4.8 Stable**.
@@ -17,6 +17,8 @@ godot --headless --path RED_ALERT_REBORN -s res://tests/run_stage4_tests.gd
 godot --headless --path RED_ALERT_REBORN -s res://tests/run_stage5_tests.gd
 godot --headless --path RED_ALERT_REBORN -s res://tests/run_stage6_tests.gd
 godot --headless --path RED_ALERT_REBORN -s res://tests/run_stage7_tests.gd
+godot --headless --path RED_ALERT_REBORN -s res://tests/run_stage8_tests.gd
+godot --headless --path RED_ALERT_REBORN -s res://tests/run_stage9_tests.gd
 ```
 
 ## Export Android Debug APK
@@ -26,4 +28,4 @@ mkdir -p build/android
 godot --headless --verbose --path RED_ALERT_REBORN --export-debug "Android" "$PWD/build/android/red-alert-reborn-debug.apk"
 ```
 
-Or trigger `.github/workflows/godot-android-ci.yml` on GitHub Actions.
+Or trigger `.github/workflows/godot-android-ci.yml` on GitHub Actions. For signed release APK preparation, see `docs/RELEASE_SIGNING.md` and `.github/workflows/android-release-sign.yml`.

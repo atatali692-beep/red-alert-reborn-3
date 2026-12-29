@@ -152,6 +152,12 @@ jobs:
       - name: Run Stage 7 automated GDScript tests (prone, crush, LOS & VFX)
         run: godot --headless --path "${PROJECT_DIR}" -s res://tests/run_stage7_tests.gd
 
+      - name: Run Stage 8 automated GDScript tests (strategic AI & signing prep)
+        run: godot --headless --path "${PROJECT_DIR}" -s res://tests/run_stage8_tests.gd
+
+      - name: Run Stage 9 automated GDScript tests (R8 fog shader & radar minimap)
+        run: godot --headless --path "${PROJECT_DIR}" -s res://tests/run_stage9_tests.gd
+
       - name: Smoke-test main.tscn boot & all UI/renderer scripts headlessly
         run: |
           if ! grep -q 'assets/sprites/\*\.json' "${PROJECT_DIR}/export_presets.cfg"; then

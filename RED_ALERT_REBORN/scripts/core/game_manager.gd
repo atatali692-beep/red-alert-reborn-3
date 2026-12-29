@@ -15,6 +15,7 @@ enum GameState {
 
 const ALLOWED_SIM_HZ: Array[int] = [20, 30, 60]
 const ALLOWED_SPEEDS: Array[float] = [1.0, 1.5, 2.0]
+const ALLOWED_DIFFICULTIES: Array[String] = ["easy", "normal", "hard"]
 
 var state: GameState = GameState.ACTIVE
 var sim_hz: int = 30
@@ -22,6 +23,7 @@ var game_speed: float = 1.0
 var credits: int = 2500
 var player_faction: String = "aegis_alliance"
 var enemy_faction: String = "iron_pact"
+var ai_difficulty: String = "normal"
 
 
 func set_state(new_state: GameState) -> void:
@@ -60,6 +62,12 @@ func cycle_speed() -> void:
 	var next_idx: int = (idx + 1) % ALLOWED_SPEEDS.size()
 	game_speed = ALLOWED_SPEEDS[next_idx]
 	speed_changed.emit(game_speed)
+
+
+func set_ai_difficulty(diff: String) -> void:
+	var key: String = diff.to_lower()
+	if ALLOWED_DIFFICULTIES.has(key):
+		ai_difficulty = key
 
 
 func is_running() -> bool:

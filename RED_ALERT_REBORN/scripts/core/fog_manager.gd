@@ -1,29 +1,45 @@
 class_name FogManager
 extends Node
-## Lightweight 3-state Fog of War / Shroud tracker backed by a flat PackedByteArray.
-## Zero per-tile scene nodes for smooth Android performance.
+## Stage 9 3-state Fog of War / Shroud tracker backed by a flat PackedByteArray
+## with a lazy-synced FORMAT_R8 ImageTexture for single-draw-call GPU shader rendering.
 
 const UNEXPLORED: int = 0
 const EXPLORED: int = 1
 const VISIBLE: int = 2
 const UPDATE_INTERVAL: float = 0.25
 
+const R8_UNEXPLORED: int = 0
+const R8_EXPLORED: int = 128
+const R8_VISIBLE: int = 255
+
 var enabled: bool = true
 var width: int = 0
 var height: int = 0
+var texture_upload_count: int = 0
 
 var _cells: PackedByteArray = PackedByteArray()
+var _r8_bytes: PackedByteArray = PackedByteArray()
+var _fog_image: Image = null
+var _fog_texture: ImageTexture = null
 var _update_timer: float = 0.0
 var _dirty: bool = true
+var _tex_dirty: bool = true
 
 
 func setup(map_width: int, map_height: int) -> void:
 	width = maxi(1, map_width)
 	height = maxi(1, map_height)
-	_cells.resize(width * height)
+	var total: int = width * height
+	_cells.resize(total)
 	_cells.fill(UNEXPLORED)
+	_r8_bytes.resize(total)
+	_r8_bytes.fill(R8_UNEXPLORED)
+	_fog_image = Image.create_from_data(width, height, false, Image.FORMAT_R8, _r8_bytes)
+	_fog_texture = null
+	texture_upload_count = 0
 	_update_timer = 0.0
 	_dirty = true
+	_tex_dirty = true
 
 
 func reveal_all() -> void:
@@ -31,23 +47,66 @@ func reveal_all() -> void:
 		return
 	_cells.fill(VISIBLE)
 	_dirty = true
+	_tex_dirty = true
 
 
 func toggle_enabled() -> bool:
 	enabled = not enabled
 	_dirty = true
+	_tex_dirty = true
 	return enabled
 
 
 func set_enabled(value: bool) -> void:
 	enabled = value
 	_dirty = true
+	_tex_dirty = true
 
 
 func consume_dirty() -> bool:
 	var was_dirty: bool = _dirty
 	_dirty = false
 	return was_dirty
+
+
+func sync_fog_texture() -> bool:
+	if _cells.is_empty() or not _tex_dirty:
+		return false
+	var total: int = _cells.size()
+	for i in range(total):
+		var st: int = int(_cells[i])
+		if st == VISIBLE:
+			_r8_bytes[i] = R8_VISIBLE
+		elif st == EXPLORED:
+			_r8_bytes[i] = R8_EXPLORED
+		else:
+			_r8_bytes[i] = R8_UNEXPLORED
+	_fog_image = Image.create_from_data(width, height, false, Image.FORMAT_R8, _r8_bytes)
+	if _fog_texture == null:
+		_fog_texture = ImageTexture.create_from_image(_fog_image)
+	else:
+		_fog_texture.update(_fog_image)
+	texture_upload_count += 1
+	_tex_dirty = false
+	return true
+
+
+func get_fog_texture() -> ImageTexture:
+	if _fog_texture == null or _tex_dirty:
+		sync_fog_texture()
+	return _fog_texture
+
+
+func get_fog_image() -> Image:
+	if _fog_image == null or _tex_dirty:
+		sync_fog_texture()
+	return _fog_image
+
+
+func get_r8_bytes() -> PackedByteArray:
+	if _tex_dirty:
+		sync_fog_texture()
+	return _r8_bytes
 
 
 func get_state(x: int, y: int) -> int:
@@ -124,6 +183,7 @@ func update_vision(
 			_stamp_circle(u["pos"], float(u.get("sight_range", 6.0)))
 
 	_dirty = true
+	_tex_dirty = true
 
 
 func count_state(target_state: int) -> int:
