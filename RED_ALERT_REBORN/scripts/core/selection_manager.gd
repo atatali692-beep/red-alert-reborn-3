@@ -72,18 +72,16 @@ func handle_tap(world_iso_pos: Vector2, is_double_tap: bool, camera: Camera2D) -
 	var selected_ids: Array[int] = units.get_selected_ids()
 	var hit_unit: Dictionary = _pick_unit(world_iso_pos)
 	var hit_building: Dictionary = _pick_building(world_iso_pos)
-
 	var q_order: bool = queue_mode or Input.is_key_pressed(KEY_SHIFT)
 
-	# Contextual Attack-Move command if armed
 	if attack_move_armed and not selected_ids.is_empty():
+		# Contextual Attack-Move command if armed
 		attack_move_armed = false
 		var grid_dest: Vector2 = world.iso_to_grid_accurate(world_iso_pos)
 		units.issue_group_move(selected_ids, grid_dest, world, true, q_order)
 		effects.spawn_command_ring(grid_dest, true)
-		return
-	# Tap friendly unit -> select (or double-tap to select all visible same type)
-	if not hit_unit.is_empty() and str(hit_unit["faction"]) == player_f:
+	elif not hit_unit.is_empty() and str(hit_unit["faction"]) == player_f:
+		# Tap friendly unit -> select (or double-tap to select all visible same type)
 		units.clear_selection()
 		buildings.clear_selection()
 		if is_double_tap:
@@ -91,34 +89,26 @@ func handle_tap(world_iso_pos: Vector2, is_double_tap: bool, camera: Camera2D) -
 		else:
 			units.set_unit_selected(int(hit_unit["id"]), true)
 		selection_changed.emit(units.get_selected_ids().size())
-		return
-
-	# Tap enemy unit -> attack order if units selected
-	if not hit_unit.is_empty() and str(hit_unit["faction"]) != player_f:
+	elif not hit_unit.is_empty() and str(hit_unit["faction"]) != player_f:
+		# Tap enemy unit -> attack order if units selected
 		if not selected_ids.is_empty():
 			for uid in selected_ids:
 				units.issue_attack_order(uid, "unit", int(hit_unit["id"]))
 			effects.spawn_command_ring(hit_unit["pos"], true)
-		return
-
-	# Tap enemy building -> attack order if units selected
-	if not hit_building.is_empty() and str(hit_building["faction"]) != player_f:
+	elif not hit_building.is_empty() and str(hit_building["faction"]) != player_f:
+		# Tap enemy building -> attack order if units selected
 		if not selected_ids.is_empty():
 			for uid in selected_ids:
 				units.issue_attack_order(uid, "building", int(hit_building["id"]))
 			effects.spawn_command_ring(hit_building["pos"], true)
-		return
-
-	# Tap friendly building -> select building
-	if not hit_building.is_empty() and str(hit_building["faction"]) == player_f:
+	elif not hit_building.is_empty() and str(hit_building["faction"]) == player_f:
+		# Tap friendly building -> select building
 		units.clear_selection()
 		buildings.clear_selection()
 		hit_building["selected"] = true
 		selection_changed.emit(0)
-		return
-
-	# Tap empty ground with units selected -> move order
-	if not selected_ids.is_empty():
+	elif not selected_ids.is_empty():
+		# Tap empty ground with units selected -> move order
 		var dest: Vector2 = world.iso_to_grid_accurate(world_iso_pos)
 		dest = Vector2(
 			clampf(dest.x, 0.5, float(world.width) - 1.5),
@@ -132,10 +122,10 @@ func handle_tap(world_iso_pos: Vector2, is_double_tap: bool, camera: Camera2D) -
 			var r_dest: Vector2 = world.iso_to_grid_accurate(world_iso_pos)
 			buildings.set_rally_point(int(sel_b["id"]), r_dest, world)
 			effects.spawn_command_ring(r_dest, false)
-			return
-		units.clear_selection()
-		buildings.clear_selection()
-		selection_changed.emit(0)
+		else:
+			units.clear_selection()
+			buildings.clear_selection()
+			selection_changed.emit(0)
 
 
 func finish_marquee(viewport: Viewport, _camera: Camera2D) -> void:

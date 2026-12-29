@@ -1,3 +1,4 @@
+# gdlint: disable=max-public-methods
 class_name UnitManager
 extends Node
 ## Centralized data-oriented unit store handling spawning, direction-aligned

@@ -24,13 +24,13 @@ var resources: ResourceManager
 var production: ProductionManager
 
 var camera_ref: CameraManager
+var fog_ref: FogManager
 var _stats_label: Label
 var _sel_label: Label
 var _map_btn: Button
 var _grid_btn: Button
 var _fog_btn: Button
 var _build_toggle_btn: Button
-var fog_ref: FogManager
 var _hz_btn: Button
 var _mode_btn: Button
 var _speed_btn: Button

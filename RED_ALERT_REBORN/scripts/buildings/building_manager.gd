@@ -1,3 +1,4 @@
+# gdlint: disable=max-public-methods
 class_name BuildingManager
 extends Node
 ## Manages player and enemy base structures, footprints, build radii,

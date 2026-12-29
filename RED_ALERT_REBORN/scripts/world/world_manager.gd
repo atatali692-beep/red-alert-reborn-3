@@ -1,3 +1,4 @@
+# gdlint: disable=max-public-methods
 class_name WorldManager
 extends Node
 ## Manages the 2D isometric battlefield grid, JSON map loading, terrain types,

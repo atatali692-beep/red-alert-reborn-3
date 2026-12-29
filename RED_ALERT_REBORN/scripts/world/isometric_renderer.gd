@@ -338,21 +338,22 @@ func _pick_road_rect(
 	var has_sw: bool = (rmask & WorldManager.DIR_SW) != 0
 	var has_nw: bool = (rmask & WorldManager.DIR_NW) != 0
 	var count: int = int(has_ne) + int(has_se) + int(has_sw) + int(has_nw)
+	var result: Rect2 = r_cross
 	if count >= 3:
-		return r_cross
-	if has_ne and has_se:
-		return rc_ne_se
-	if has_se and has_sw:
-		return rc_se_sw
-	if has_sw and has_nw:
-		return rc_sw_nw
-	if has_nw and has_ne:
-		return rc_nw_ne
-	if has_ne or has_sw:
-		return r_y
-	if has_nw or has_se:
-		return r_x
-	return r_cross
+		result = r_cross
+	elif has_ne and has_se:
+		result = rc_ne_se
+	elif has_se and has_sw:
+		result = rc_se_sw
+	elif has_sw and has_nw:
+		result = rc_sw_nw
+	elif has_nw and has_ne:
+		result = rc_nw_ne
+	elif has_ne or has_sw:
+		result = r_y
+	elif has_nw or has_se:
+		result = r_x
+	return result
 
 
 func _draw_craters(cull_rect: Rect2) -> void:
