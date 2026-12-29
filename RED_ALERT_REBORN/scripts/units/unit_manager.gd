@@ -454,6 +454,7 @@ func step_movement(dt: float, world: WorldManager, spatial_hash: SpatialHash2D) 
 		var radius_u: float = float(u["radius"])
 		var uid: int = int(u["id"])
 		var can_crush: bool = bool(u.get("crush_capable", false))
+		var is_crushable_u: bool = bool(u.get("crushable", false))
 		var u_faction: String = str(u["faction"])
 		var moving_fast: bool = desired_vel.length_squared() > 0.25
 		spatial_hash.query_radius(pos, radius_u * 2.5, _neighbor_scratch)
@@ -466,19 +467,17 @@ func step_movement(dt: float, world: WorldManager, spatial_hash: SpatialHash2D) 
 			var diff: Vector2 = pos - Vector2(other["pos"])
 			var d: float = diff.length()
 			var other_r: float = float(other["radius"])
-			if (
-				can_crush
-				and moving_fast
-				and bool(other.get("crushable", false))
-				and str(other["faction"]) != u_faction
-				and d < radius_u + other_r * 0.72
-			):
-				other["crushed"] = true
-				var vic_pos: Vector2 = other["pos"]
-				var vic_fac: String = str(other["faction"])
-				if apply_damage(other_id, 9999.0, false):
-					award_xp(uid, int(other.get("xp_value", 30)))
-					unit_crushed.emit(uid, other_id, vic_pos, vic_fac)
+			var is_enemy: bool = str(other["faction"]) != u_faction
+			if can_crush and is_enemy and bool(other.get("crushable", false)):
+				if moving_fast and d < radius_u + other_r * 0.72:
+					other["crushed"] = true
+					var vic_pos: Vector2 = other["pos"]
+					var vic_fac: String = str(other["faction"])
+					if apply_damage(other_id, 9999.0, false):
+						award_xp(uid, int(other.get("xp_value", 30)))
+						unit_crushed.emit(uid, other_id, vic_pos, vic_fac)
+				continue
+			if is_crushable_u and is_enemy and bool(other.get("crush_capable", false)):
 				continue
 			var min_d: float = radius_u + other_r + 0.08
 			if d > 0.001 and d < min_d:
