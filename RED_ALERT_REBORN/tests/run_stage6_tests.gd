@@ -149,14 +149,15 @@ func _run_all() -> void:
 		radar_id > 0 and buildings.has_active_radar(pf),
 		"Placing powered Radar Dome activates tactical radar"
 	)
-	_assert_true(
-		production.can_queue_item("defense", "aegis_arc_spire", pf, buildings),
-		"Radar Dome unlocks Arc Lance Spire on defense tab"
-	)
+	# Place the ready defense turret first so the defense tab can queue the next defense
 	var tur_id: int = production.place_ready_building(
 		pf, Vector2i(11, 20), world, buildings, units, "defense"
 	)
 	_assert_true(tur_id > 0, "Defense tab places Rail Turret cleanly")
+	_assert_true(
+		production.can_queue_item("defense", "aegis_arc_spire", pf, buildings),
+		"Radar Dome unlocks Arc Lance Spire on defense tab"
+	)
 
 	# 5. Arc Lance Spire combat firing check
 	var spire_id: int = buildings.spawn_building("aegis_arc_spire", Vector2i(12, 18), world, pf)
