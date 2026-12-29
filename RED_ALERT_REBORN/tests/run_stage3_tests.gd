@@ -185,8 +185,11 @@ func _run_all() -> void:
 	# 8. Direct projectile kill attribution -> XP award
 	units.clear()
 	projectiles.clear()
+	sim.spatial_hash.clear()
 	var killer: int = units.spawn_unit("aegis_vanguard", Vector2i(10, 22), "aegis_alliance")
 	var victim: int = units.spawn_unit("iron_conscript", Vector2i(12, 22), "iron_pact")
+	sim.spatial_hash.insert(killer, units.get_unit(killer)["pos"])
+	sim.spatial_hash.insert(victim, units.get_unit(victim)["pos"])
 	units.get_unit(victim)["hp"] = 5.0
 	var rail_w: Dictionary = registry.call("get_weapon", "aegis_rail_cannon")
 	projectiles.spawn(
@@ -208,7 +211,7 @@ func _run_all() -> void:
 	var s2: int = units.spawn_unit("iron_conscript", Vector2i(14, 23), "iron_pact")
 	sim.spatial_hash.insert(s1, units.get_unit(s1)["pos"])
 	sim.spatial_hash.insert(s2, units.get_unit(s2)["pos"])
-	var shell_w: Dictionary = registry.call("get_weapon", "pact_tank_cannon")
+	var shell_w: Dictionary = registry.call("get_weapon", "pact_heavy_shell")
 	projectiles.spawn(
 		Vector2(10.0, 22.0), Vector2(14.0, 22.4), "unit", s1, "aegis_alliance", shell_w, -1, 1.0
 	)

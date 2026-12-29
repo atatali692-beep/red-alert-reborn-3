@@ -115,7 +115,7 @@ func _run_all() -> void:
 	var fc_data: Dictionary = registry.call("load_map", "frontier_crossing")
 	world.load_map_data(fc_data)
 	_assert_true(
-		world.can_place_building(Vector2i(5, 22), Vector2i(2, 2)),
+		world.can_place_building(Vector2i(5, 20), Vector2i(2, 2)),
 		"Flat grass build footprint accepted"
 	)
 	_assert_true(
@@ -126,9 +126,9 @@ func _run_all() -> void:
 		not world.can_place_building(Vector2i(4, 3), Vector2i(2, 2)),
 		"Cliff build footprint rejected"
 	)
-	world.set_building_footprint(Vector2i(5, 22), Vector2i(2, 2), true)
+	world.set_building_footprint(Vector2i(5, 20), Vector2i(2, 2), true)
 	_assert_true(
-		not world.can_place_building(Vector2i(5, 22), Vector2i(2, 2)),
+		not world.can_place_building(Vector2i(5, 20), Vector2i(2, 2)),
 		"Occupied building footprint rejected"
 	)
 	var dirty_after: Array[Vector2i] = world.consume_dirty_chunks()

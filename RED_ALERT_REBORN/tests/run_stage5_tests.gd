@@ -159,6 +159,7 @@ func _run_all() -> void:
 	var e_dep: int = buildings.spawn_building("iron_depot", Vector2i(21, 9), world, ef)
 	_assert_true(e_hq > 0 and e_dep > 0, "Enemy Iron Pact base spawns")
 	resources.add_credits(ef, 800)
+	units.spawn_unit("aegis_vanguard", Vector2i(7, 20), pf)
 	var e_before: int = units.count_alive(ef)
 	for _a in range(30):
 		ai.step(0.35, _a)

@@ -73,7 +73,7 @@ func _run_all() -> void:
 	_assert_true(hq_id > 0 and pwr_id > 0 and bar_id > 0, "Starter Aegis base spawns cleanly")
 
 	_assert_true(
-		buildings.can_place_structure(Vector2i(10, 20), Vector2i(2, 2), pf, world),
+		buildings.can_place_structure(Vector2i(6, 19), Vector2i(2, 2), pf, world),
 		"Placement accepted on flat grass inside build radius"
 	)
 	_assert_true(

@@ -143,7 +143,7 @@ func _run_all() -> void:
 	# 4. Radar Dome gating lifecycle (off -> on -> low-power off -> destroyed off)
 	_assert_true(not buildings.has_active_radar(pf), "Radar offline before dome placed")
 	var radar_id: int = production.place_ready_building(
-		pf, Vector2i(6, 18), world, buildings, units, "building"
+		pf, Vector2i(7, 19), world, buildings, units, "building"
 	)
 	_assert_true(
 		radar_id > 0 and buildings.has_active_radar(pf),
@@ -154,7 +154,7 @@ func _run_all() -> void:
 		"Radar Dome unlocks Arc Lance Spire on defense tab"
 	)
 	var tur_id: int = production.place_ready_building(
-		pf, Vector2i(10, 20), world, buildings, units, "defense"
+		pf, Vector2i(11, 20), world, buildings, units, "defense"
 	)
 	_assert_true(tur_id > 0, "Defense tab places Rail Turret cleanly")
 
