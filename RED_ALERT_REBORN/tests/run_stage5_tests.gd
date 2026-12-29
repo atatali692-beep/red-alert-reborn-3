@@ -146,6 +146,8 @@ func _run_all() -> void:
 	var pwr_info: Dictionary = buildings.get_power_balance(pf)
 	var tur_b: Dictionary = buildings.get_building(tur_id)
 	tur_b["cooldown"] = 0.0
+	# Discard any shot already fired on the final powered tick before checking offline behavior
+	projectiles.clear()
 	var hp_offline: float = float(enemy_u["hp"])
 	for _off in range(30):
 		sim.run_single_tick(1.0 / 30.0)
